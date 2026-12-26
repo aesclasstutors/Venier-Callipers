@@ -1,0 +1,330 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ANIKA Virtual Physics Lab | Experiment 01 — Vernier Callipers</title>
+<style>
+:root{--ink:#18352b;--muted:#61766d;--line:#cbd9d2;--bg:#edf3ef;--green:#087653;--pale:#e3f3eb;--warn:#fff2df;--red:#a33b2c}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.48 system-ui,Segoe UI,Arial}
+header{background:#103d30;color:white;padding:19px max(16px,calc((100vw - 1200px)/2))}header h1{font:700 25px Georgia;margin:0}header p{margin:4px 0 0;color:#d7e9e0}
+main{max-width:1200px;margin:18px auto;padding:0 14px}.layout{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(330px,.85fr);gap:14px}
+.card{background:white;border:1px solid var(--line);border-radius:13px;padding:15px;box-shadow:0 7px 22px #193b2c0b;margin-bottom:14px}
+h2{font-size:19px;margin:0 0 9px}h3{font-size:15px;margin:15px 0 8px}.muted{color:var(--muted)}.tag{display:inline-block;background:var(--pale);color:#07583e;padding:3px 9px;border-radius:30px;font-size:12px;font-weight:700}
+select,button,input{font:inherit;border:1px solid var(--line);border-radius:8px;padding:8px;color:var(--ink);background:white}button{cursor:pointer;font-weight:650}button.primary{background:var(--green);border-color:var(--green);color:white}button:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;align-items:center;gap:9px;flex-wrap:wrap}.row.spread{justify-content:space-between}.field{display:grid;gap:4px;min-width:120px;flex:1}.field label{font-size:12px;font-weight:700;color:var(--muted)}.field input,.field select{width:100%}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}.tabs button.active{background:var(--pale);border-color:var(--green);color:#07583e}
+.instrument{background:#f8fbf9;border:1px solid var(--line);border-radius:10px;padding:10px;overflow:hidden}.instrument svg{width:100%;height:auto;display:block;touch-action:pan-y}.scaleText{font:12px system-ui;fill:#18352b}.small{font-size:12px}.notice{padding:9px 11px;border-radius:8px;background:#f2f7f4;color:#3b5d4e;font-size:13px}.warning{background:var(--warn);color:#78420f}.success{background:var(--pale);color:#07583e}
+input[type=range]{accent-color:var(--green);padding:0}.rangebox{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center}.rangebox input{grid-column:1/3;width:100%}
+table{border-collapse:collapse;width:100%;font-size:13px}th,td{border:1px solid var(--line);padding:7px;text-align:center}th{background:#edf5f1}.scroll{overflow:auto}
+.formula{background:#f2f7f4;border-left:4px solid var(--green);padding:10px;border-radius:6px}
+.result{font-weight:700;font-size:18px;color:#07583e}.hidden{display:none!important}
+footer{color:var(--muted);font-size:12px;padding:10px 0 25px}
+.instrument svg+svg{margin-top:8px}.instrument h3{margin:6px 0}#apparatus .grab{cursor:ew-resize;touch-action:none}
+@media(max-width:850px){.layout{grid-template-columns:minmax(0,1fr)}}
+@media print{.noPrint,button,input,select{display:none!important}body{background:white}header{background:white;color:black;padding:0}header p{color:black}.card{box-shadow:none;break-inside:avoid}.layout{display:block}main{max-width:none}}
+</style></head><body>
+<header><h1>ANIKA Virtual Physics Lab</h1><p>Experiment 01 · Vernier Callipers · Offline interactive practical</p></header>
+<main>
+<div class="row spread noPrint" style="margin-bottom:12px"><span class="tag">EXPERIMENT 01 · VERNIER CALLIPERS</span><span id="saveState" class="muted small">Local journal ready</span></div>
+<div class="layout">
+<section>
+<div class="card">
+<h2>1. Practical selection</h2>
+<div class="field"><label for="task">Choose the measurement described in the manual</label><select id="task">
+<option value="diameter">A. Diameter of a small spherical / cylindrical body</option>
+<option value="rect">B. Dimensions and density of a rectangular body</option>
+<option value="cal">C. Internal diameter, depth and volume of a calorimeter</option></select></div>
+<p class="muted small">The manual lists all three applications under Experiment 01. Complete the relevant measurement set for the specimen assigned by your teacher.</p>
+</div>
+<div class="card noPrint">
+<div class="row spread"><h2>2. Virtual apparatus</h2><span class="tag">2D · touch / mouse</span></div>
+<p class="muted">Press <b>Place specimen</b>, then drag the green sliding jaw (or use the slider and fine buttons) until it stops in gentle contact. Confirm contact, then read the magnified scale.</p>
+<div class="instrument">
+<svg id="apparatus" viewBox="0 0 920 290" role="img" aria-label="Vernier callipers with upper jaws, lower jaws, depth rod and specimen"></svg>
+<h3>Magnified scale at the vernier <span class="muted small">(top: main scale in cm · bottom: vernier)</span></h3>
+<svg id="zoom" viewBox="0 0 560 150" role="img" aria-label="Magnified main scale and vernier scale"></svg>
+<div class="row" style="margin-top:8px"><button id="place" class="primary">Place specimen</button><button id="remove">Remove specimen</button><button id="close">Confirm gentle contact</button></div>
+</div>
+<div class="row" style="margin-top:12px">
+<div class="field"><label for="jaw">Move sliding jaw</label><div class="row" style="flex-wrap:nowrap"><button id="minus" aria-label="Close jaw by 0.01 cm">− fine</button><input id="jaw" type="range" min="0" max="10" step=".01" value="0" style="flex:1;min-width:0"><button id="plus" aria-label="Open jaw by 0.01 cm">+ fine</button></div></div>
+</div>
+<div class="row" style="margin-top:10px">
+<div class="field"><label for="zeroType">Instrument zero condition (teacher setting)</label><select id="zeroType"><option value="0">No zero error</option><option value="2">Positive zero error (+0.02 cm)</option><option value="-2">Negative zero error (−0.02 cm)</option><option value="random">Hidden (random)</option></select></div>
+<div class="field"><label for="specimenType">Specimen</label><select id="specimenType"><option value="cylinder">Small cylinder</option><option value="sphere">Sphere</option><option value="block">Rectangular block</option><option value="calorimeter">Calorimeter / beaker</option></select></div></div>
+<div id="feedback" class="notice" role="status" style="margin-top:12px">Start by checking the instrument zero with jaws closed.</div>
+</div>
+<div class="card">
+<h2>3. Scale reading</h2>
+<p class="muted small">Read the main scale mark immediately to the left of vernier zero. Find which vernier division coincides with a main-scale mark (if both 0 and 10 coincide, enter 0). Enter both values yourself; the app checks the reading.</p>
+<div class="row">
+<div class="field noPrint"><label for="msr">Your MSR (cm)</label><input id="msr" type="number" min="0" max="10" step=".1" placeholder="e.g. 2.3"></div>
+<div class="field noPrint"><label for="cvd">Your coinciding division (CVD)</label><input id="cvd" type="number" min="0" max="9" step="1" placeholder="0–9"></div>
+<button class="primary noPrint" id="checkRead">Check reading</button></div>
+<div id="readFeedback" class="notice" style="margin-top:10px">A reading becomes available after the specimen is seated and jaws touch it.</div>
+</div>
+</section>
+<aside>
+<div class="card">
+<h2>4. Manual reference</h2>
+<h3>Aim</h3><p id="aim" class="small">To measure the diameter of a small spherical/cylindrical body.</p>
+<h3>Apparatus</h3><p class="small">Vernier callipers, spherical body, rectangular block of known mass and cylindrical object such as a beaker, glass or calorimeter.</p>
+<h3>Principle</h3><p class="small">The magnitude of n vernier scale divisions is equal to the magnitude of (n−1) main scale divisions.</p>
+<div class="formula small"><b>n(VSD) = (n−1)(MSD)</b><br>1 MSD = 0.1 cm; 10 VSD = 9 MSD; least count = 0.01 cm.<br><b>TR = MSR + (CVD × LC)</b><br>Corrected reading = TR − zero error.</div>
+<h3>Procedure (manual sequence)</h3><ol id="procedure" class="small">
+<li>Find the least count of the callipers.</li><li>Close lower jaws and determine whether vernier zero is to the right or left of main-scale zero. ZE = ±n × LC.</li><li>Hold the body firmly between the appropriate jaws.</li><li>Note MSR immediately left of vernier zero.</li><li>Note the coinciding vernier division (CVD).</li><li>Calculate TR = MSR + (CVD × LC).</li><li>Repeat at different positions and tabulate readings.</li><li>Find the mean diameter.</li></ol>
+<div class="notice warning small">Avoid excessive jaw pressure, parallax, tilted specimens and reading the wrong scale. Use upper jaws for internal dimensions and depth rod for depth.</div>
+</div>
+<div class="card">
+<h2>5. Zero error check</h2>
+<p class="small muted">Close the jaws fully and read the magnified scale. If vernier division n coincides: zero error = +n × LC when vernier zero is right of main zero, and −(10 − n) × LC when it is left. Enter 0.00 if the zeros coincide.</p>
+<div class="row noPrint"><button id="zeroInspect" class="primary">Close jaws and inspect</button></div>
+<div class="row noPrint" style="margin-top:8px"><div class="field"><label for="zeroAns">Your zero error (cm, with sign)</label><input id="zeroAns" type="number" step=".01" min="-.09" max=".09" placeholder="e.g. -0.02"></div><button id="zeroCheck">Check zero error</button></div>
+<div id="zeroStatus" class="small" style="margin-top:8px">Not checked</div>
+<div id="zeroInfo" class="notice" style="margin-top:9px">Zero inspection is compulsory before the first trial.</div>
+</div>
+<div class="card">
+<h2>6. Specimen details</h2>
+<div id="details" class="small muted">Specimen details will appear after the measurement task is selected.</div>
+<div id="rectInputs" class="hidden">
+<div class="field"><label for="mass">Known mass (g)</label><input id="mass" type="number" value="50" min=".01" step=".1"></div>
+</div>
+</div>
+</aside>
+</div>
+<div class="card">
+<div class="row spread"><h2>7. Observation journal</h2><span class="tag" id="trialCount">0 / 3 minimum trials</span></div>
+<p class="small muted">Record at least three independent readings for every required dimension. The table preserves MSR, CVD, total reading, zero correction and corrected reading.</p>
+<div class="scroll"><table id="journal"><thead><tr><th>Trial</th><th>Dimension</th><th>MSR (cm)</th><th>CVD</th><th>TR (cm)</th><th>Zero error (cm)</th><th>Corrected (cm)</th></tr></thead><tbody><tr><td colspan="7">No readings recorded.</td></tr></tbody></table></div>
+<div class="row noPrint" style="margin-top:10px"><button class="primary" id="record" disabled>Record checked reading</button><button id="undo">Undo last reading</button><button id="clear">Clear this practical</button></div>
+<div id="finalResult" class="notice" style="margin-top:12px">Complete zero check and at least three readings to calculate a mean result.</div>
+</div>
+<div class="card">
+<h2>8. Calculation and result</h2><div id="calculation" class="small muted">Your calculated result will appear after the required observations are complete.</div>
+<h3>Uncertainty / spread</h3><div id="uncertainty" class="small muted">The journal will report the mean, sample standard deviation and half-range. These describe repeatability; they do not replace a full instrument uncertainty budget.</div>
+<h3>Graph</h3><p class="small muted">A graph is not required for this Vernier callipers experiment in the supplied manual.</p>
+<div class="row noPrint" style="margin-top:12px"><button id="print" class="primary">Print practical record</button><button id="csv">Export journal CSV</button><button id="exportJSON">Backup journal JSON</button></div>
+</div>
+<div class="card"><h2>9. Viva voce (manual questions)</h2><ol class="small"><li>Give applications of Vernier callipers.</li><li>Why are upper jaws used?</li><li>Why are lower jaws used?</li><li>Define density and state its dimensional formula.</li><li>What is volume? State its SI unit.</li><li>Define least count.</li></ol></div>
+<footer>ANIKA E Solutions · Experiment 01 build for student evaluation. Local browser storage only. Based on the supplied I PUC Physics Lab Manual, Experiment 01, printed pages 3–8.</footer>
+</main>
+<script>
+(()=>{
+"use strict";
+const $=id=>document.getElementById(id), MIN=3, KEY="anika-vernier-exp01-v2";
+/* All lengths are whole numbers of 0.01 cm (the least count), which avoids rounding errors. */
+const TASKS={
+ diameter:{label:"Small cylindrical / spherical body",dims:["Diameter"],size:[237],mode:["ext"],types:["cylinder","sphere"],aim:"To measure the diameter of a small spherical/cylindrical body."},
+ rect:{label:"Rectangular body",dims:["Length","Breadth","Height"],size:[426,214,138],mode:["ext","ext","ext"],types:["block"],aim:"To measure the dimensions of a given regular body of known mass and hence determine its density."},
+ cal:{label:"Calorimeter",dims:["Internal diameter","Internal depth"],size:[634,825],mode:["int","dep"],types:["calorimeter"],aim:"To measure the internal diameter and depth of a cylindrical object such as a calorimeter and calculate its volume."}};
+const HOW={ext:"lower jaws (external)",int:"upper jaws (internal)",dep:"depth rod"};
+const blank=()=>({diameter:[],rect:[],cal:[]});
+const state={task:"diameter",journals:blank(),types:{diameter:"cylinder",rect:"block",cal:"calorimeter"},zeroSel:"0",zero:0,inspected:false,zeroChecked:false,placed:false,contact:false,candidate:null,jaw:0,offsets:{}};
+const rows=()=>state.journals[state.task];
+const task=()=>TASKS[state.task];
+const count=d=>rows().filter(r=>r.dimension===d).length;
+function dimIndex(){const i=task().dims.findIndex(d=>count(d)<MIN);return i<0?task().dims.length-1:i;}
+const mode=()=>task().mode[dimIndex()];
+/* Each new position of the specimen differs very slightly, as a real body does. */
+function truth(){const i=dimIndex(),k=state.task+i+"-"+count(task().dims[i]);if(!(k in state.offsets)){state.offsets[k]=Math.floor(Math.random()*3)-1;persist();}return task().size[i]+state.offsets[k];}
+const cm=v=>(v/100).toFixed(2);
+const signed=v=>(v>0?"+":v<0?"−":"")+cm(Math.abs(v));
+function note(id,msg,kind=""){const e=$(id);e.className="notice "+kind;e.textContent=msg;}
+const setMsg=(m,k)=>note("feedback",m,k);
+
+/* ---------- drawing ---------- */
+const X0=90,S=40,Y=110;
+const line=(x1,y1,x2,y2,c="#284d40",w=1)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="${w}"/>`;
+const text=(x,y,t,a="middle")=>`<text x="${x}" y="${y}" text-anchor="${a}" class="scaleText">${t}</text>`;
+const box=(x,y,w,h,f,st,r=2,extra="")=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${f}" stroke="${st}" ${extra}/>`;
+function drawApparatus(){
+ const open=state.jaw*S/100, X=X0+open, end=510, m=mode(), type=state.types[state.task];
+ let s="";
+ /* depth rod */
+ if(state.jaw>0)s+=box(end,Y+10,open,6,"#8aa398","#547267",0);
+ /* specimen */
+ if(state.placed){
+  const d=truth()*S/100, fill="#e9b676", st="#885323", name=task().dims[dimIndex()];
+  if(m==="ext"){
+   if(type==="sphere")s+=`<circle cx="${X0+d/2}" cy="${Y+36+d/2}" r="${d/2}" fill="${fill}" stroke="${st}"/>`;
+   else s+=box(X0,Y+36,d,type==="block"?44:66,fill,st,type==="block"?0:6);
+   s+=text(X0+d/2,Y+128,name+" · lower jaws");
+  }else if(m==="int"){
+   s+=box(X0-12,22,12,64,fill,st)+box(X0+d,22,12,64,fill,st)+text(X0+d/2,14,name+" · upper jaws (calorimeter cross-section)");
+  }else{
+   s+=box(end,Y-30,d,39,fill,st,0)+box(end,Y+17,d,39,fill,st,0)+box(end+d,Y-30,12,86,fill,st,0)+text(end+d/2,Y+76,name+" · depth rod (cross-section)");
+  }
+ }
+ /* beam and main scale */
+ s+=box(40,Y,end-40,26,"#dce8e2","#547267",3);
+ for(let i=0;i<=100;i++){const x=X0+i*S/10,h=i%10===0?13:i%5===0?10:6;s+=line(x,Y,x,Y+h);if(i%10===0)s+=text(x,Y+24,i/10);}
+ /* fixed jaws */
+ const F="#6f897d",FS="#40584d";
+ s+=`<path d="M${X0} ${Y+26}V${Y+108}L${X0-8} ${Y+108}L${X0-22} ${Y+80}V${Y+26}Z" fill="${F}" stroke="${FS}"/>`;
+ s+=`<path d="M${X0} ${Y}V${Y-62}L${X0+9} ${Y-40}V${Y}Z" fill="${F}" stroke="${FS}"/>`;
+ /* sliding jaws */
+ s+=`<g class="grab">`+`<path d="M${X} ${Y+26}V${Y+108}L${X+8} ${Y+108}L${X+22} ${Y+80}V${Y+26}Z" fill="#2f9b75" stroke="#07583e"/>`+
+  `<path d="M${X} ${Y}V${Y-62}L${X-9} ${Y-40}V${Y}Z" fill="#2f9b75" stroke="#07583e"/>`+
+  box(X-9,Y-8,62,8,"#2f9b75","#07583e")+box(X-4,Y+26,62,24,"#bfe0d1","#087653",4)+text(X+27,Y+42,"drag ⇆")+`</g>`;
+ s+=text(X0-22,Y-48,"Upper jaws","end")+text(X0-30,Y+76,"Lower","end")+text(X0-30,Y+90,"jaws","end");
+ s+=text(40,282,"Schematic drawing. Read the graduations on the magnified scale below.","start");
+ $("apparatus").innerHTML=s;
+}
+function drawZoom(){
+ /* 1 MSD = 40 px; vernier division = 36 px (10 VSD = 9 MSD). */
+ const P=40,v=state.jaw+state.zero,x0=80,y=70;
+ let s=box(0,0,560,y,"#ffffff","#cbd9d2",0)+box(x0-20,y,400,72,"#e3f3eb","#087653",4);
+ for(let k=Math.floor(v/10)-2;k<=Math.floor(v/10)+13;k++){
+  if(k<0&&k<Math.floor(v/10)-1)continue;
+  const x=x0+(k*10-v)*P/10;if(x<8||x>552)continue;
+  const h=k%10===0?34:k%5===0?27:19;
+  s+=line(x,y,x,y-h,"#18352b",1.6)+text(x,y-h-6,(k/10).toFixed(1));
+ }
+ for(let i=0;i<=10;i++){const x=x0+i*36,h=i%5===0?30:22;s+=line(x,y,x,y+h,"#07583e",1.8)+text(x,y+h+15,i);}
+ s+=line(0,y,560,y,"#18352b",1);
+ $("zoom").innerHTML=s;
+}
+function draw(){
+ $("jaw").value=state.jaw/100;drawApparatus();drawZoom();
+ $("zeroType").value=state.zeroSel;$("zeroType").disabled=state.inspected;
+}
+function updateUI(){
+ const d=task().dims[dimIndex()];
+ $("record").disabled=!state.candidate;
+ $("trialCount").textContent=`${count(d)} / ${MIN} minimum trials · ${d}`;
+ [...$("specimenType").options].forEach(o=>o.disabled=!task().types.includes(o.value));
+ $("specimenType").value=state.types[state.task];
+ $("specimenType").disabled=rows().length>0||state.placed;
+}
+
+/* ---------- actions ---------- */
+function resetTrial(){state.placed=false;state.contact=false;state.candidate=null;state.jaw=0;$("msr").value="";$("cvd").value="";note("readFeedback","A reading becomes available after the specimen is seated and jaws touch it.");}
+/* The jaws cannot pass through the specimen. */
+function setJaw(v){
+ if(!state.placed){setMsg("Place a specimen before moving the jaw.","warning");draw();return;}
+ v=Math.max(0,Math.min(1000,Math.round(v)));
+ v=mode()==="ext"?Math.max(v,truth()):Math.min(v,truth());
+ if(v!==state.jaw){state.contact=false;state.candidate=null;note("readFeedback","Confirm gentle contact, then enter your reading.");}
+ state.jaw=v;draw();updateUI();
+}
+function place(){
+ if(!state.zeroChecked){setMsg("First inspect the closed jaws and enter the correct zero error (section 5).","warning");return;}
+ resetTrial();state.placed=true;
+ state.jaw=mode()==="ext"?Math.min(1000,truth()+120):0;
+ setMsg(`${task().dims[dimIndex()]}: use the ${HOW[mode()]}. ${mode()==="ext"?"Close":"Open"} the jaws until they stop against the specimen.`);
+ draw();updateUI();
+}
+function removeSpec(){resetTrial();setMsg("Specimen removed. Place it again to continue.");draw();updateUI();}
+function closeJaws(){
+ if(!state.placed){setMsg("Place a specimen before confirming contact.","warning");return;}
+ if(state.jaw!==truth()){setMsg("Not touching yet. Move the sliding jaw until it stops against the specimen.","warning");return;}
+ state.contact=true;setMsg("Gentle contact confirmed. Read MSR and find the vernier division that aligns with a main-scale mark.","success");
+}
+function zeroInspect(){
+ resetTrial();
+ if(!state.inspected){state.zero=state.zeroSel==="random"?Math.floor(Math.random()*11)-5:Number(state.zeroSel);state.inspected=true;state.zeroChecked=false;$("zeroAns").value="";$("zeroStatus").textContent="Read the scale and enter the zero error.";note("zeroInfo","Jaws are closed. Which side of main zero is vernier zero, and which division coincides?");}
+ setMsg("Jaws closed. Read the zero error from the magnified scale.");persist();draw();updateUI();
+}
+function zeroCheck(){
+ if(!state.inspected){note("zeroInfo","Close the jaws and inspect first.","warning");return;}
+ const raw=$("zeroAns").value;
+ if(raw===""||Math.abs(Number(raw)*100-state.zero)>1e-6){state.zeroChecked=false;resetTrial();$("zeroStatus").textContent="Not yet correct";note("zeroInfo","Not quite. Check the sign (left or right of main zero) and the coinciding division.","warning");draw();updateUI();return;}
+ state.zeroChecked=true;showZero();setMsg("Zero check completed. Now place the specimen.","success");persist();
+}
+function showZero(){
+ $("zeroStatus").textContent=state.zero===0?"Zero error: nil":`Zero error: ${signed(state.zero)} cm`;
+ note("zeroInfo",state.zero===0?"Correct. The zeros coincide, so there is no zero error.":`Correct. Zero error = ${signed(state.zero)} cm. Corrected reading = TR − (${signed(state.zero)}) cm.`,"success");
+}
+function checkRead(){
+ if(!state.zeroChecked){note("readFeedback","Check zero error before measuring.","warning");return;}
+ if(!state.placed||!state.contact){note("readFeedback","Place the specimen and confirm gentle contact first.","warning");return;}
+ const m=$("msr").value,c=$("cvd").value,cvd=Number(c),msr=Number(m);
+ if(m===""||c===""||!Number.isInteger(cvd)||cvd<0||cvd>9||!Number.isFinite(msr)){note("readFeedback","Enter a valid MSR and a whole-number CVD from 0 to 9.","warning");return;}
+ const obs=state.jaw+state.zero, ex=Math.floor(obs/10)*10, ok=Math.abs(msr*100-ex)<1e-6&&cvd===obs-ex;
+ state.candidate=ok?{msr:ex/100,cvd,tr:obs/100,zero:state.zero/100,corrected:state.jaw/100}:null;
+ updateUI();
+ note("readFeedback",ok?`Correct. TR = ${cm(ex)} + (${cvd} × 0.01) = ${cm(obs)} cm. Corrected = ${cm(obs)} − (${signed(state.zero)}) = ${cm(state.jaw)} cm.`:"Not quite. Check the main-scale mark immediately left of vernier zero and the vernier division that exactly aligns.",ok?"success":"warning");
+}
+function record(){
+ if(!state.candidate)return;
+ const i=dimIndex(),dim=task().dims[i];
+ rows().push({trial:count(dim)+1,dimension:dim,...state.candidate});
+ const n=count(dim);resetTrial();persist();renderJournal();draw();updateUI();
+ note("readFeedback","Reading recorded in the local journal.","success");
+ if(n<MIN)setMsg(`Trial ${n} of ${dim} saved. Place the specimen in a different position and repeat.`);
+ else if(dimIndex()!==i)setMsg(`${dim} complete. Next measure: ${task().dims[dimIndex()]} using the ${HOW[mode()]}.`,"success");
+ else setMsg("Minimum trials completed. Review the result and print the practical record.","success");
+}
+function undo(){
+ if(!rows().length){setMsg("There is no reading to undo.");return;}
+ rows().pop();resetTrial();persist();renderJournal();draw();updateUI();setMsg("Last observation removed.");
+}
+function clearAll(){
+ if(!confirm("Clear the journal for this practical and restart it?"))return;
+ state.journals[state.task]=[];Object.keys(state.offsets).filter(k=>k.startsWith(state.task)).forEach(k=>delete state.offsets[k]);
+ state.inspected=false;state.zeroChecked=false;state.zero=0;$("zeroAns").value="";$("zeroStatus").textContent="Not checked";note("zeroInfo","Zero inspection is compulsory before the first trial.");
+ resetTrial();persist();renderJournal();draw();updateUI();setMsg("Start by checking the instrument zero with jaws closed.");
+}
+function showTask(){
+ const t=task();$("aim").textContent=t.aim;
+ $("details").textContent=t.label+" · Required dimensions: "+t.dims.join(", ")+".";
+ $("rectInputs").classList.toggle("hidden",state.task!=="rect");
+}
+function taskSetup(){state.task=$("task").value;resetTrial();showTask();persist();renderJournal();draw();updateUI();setMsg(state.zeroChecked?"Place the specimen to begin.":"Start by checking the instrument zero with jaws closed.");}
+
+/* ---------- journal and results ---------- */
+function renderJournal(){
+ const tb=$("journal").querySelector("tbody"),r=rows();
+ tb.innerHTML=r.length?r.map(x=>`<tr><td>${x.trial}</td><td>${x.dimension}</td><td>${x.msr.toFixed(2)}</td><td>${x.cvd}</td><td>${x.tr.toFixed(2)}</td><td>${x.zero.toFixed(2)}</td><td>${x.corrected.toFixed(2)}</td></tr>`).join(""):'<tr><td colspan="7">No readings recorded.</td></tr>';
+ if(task().dims.every(d=>count(d)>=MIN))calculate();
+ else{note("finalResult","Complete at least three trials for every required dimension.");$("calculation").textContent="Calculation will appear after all required trials.";$("uncertainty").textContent="Insufficient observations.";}
+}
+function stats(a){const n=a.length,mean=a.reduce((s,x)=>s+x,0)/n,sd=Math.sqrt(a.reduce((s,x)=>s+(x-mean)**2,0)/(n-1));return{mean,sd,half:(Math.max(...a)-Math.min(...a))/2};}
+function calculate(){
+ const out=task().dims.map(d=>({d,...stats(rows().filter(r=>r.dimension===d).map(r=>r.corrected))}));
+ let result="";
+ if(state.task==="diameter")result=`Mean diameter D = ${out[0].mean.toFixed(3)} cm = ${(out[0].mean/100).toFixed(5)} m.`;
+ if(state.task==="rect"){const m=Number($("mass").value),V=out.reduce((p,x)=>p*x.mean,1);
+  result=`Mean dimensions: l = ${out[0].mean.toFixed(3)} cm, b = ${out[1].mean.toFixed(3)} cm, h = ${out[2].mean.toFixed(3)} cm. Volume V = lbh = ${V.toFixed(3)} cm³ = ${(V*1e-6).toExponential(4)} m³. `+(m>0&&Number.isFinite(m)?`Mass = ${m} g. Density ρ = m/V = ${(m/V).toFixed(3)} g/cm³ = ${(m/V*1000).toFixed(0)} kg/m³.`:"Enter a mass greater than zero to calculate density.");}
+ if(state.task==="cal"){const D=out[0].mean,h=out[1].mean,V=Math.PI*D*D*h/4;result=`Mean internal diameter D = ${D.toFixed(3)} cm; mean internal depth h = ${h.toFixed(3)} cm. Volume V = πD²h/4 = ${V.toFixed(2)} cm³ = ${(V*1e-6).toExponential(4)} m³.`;}
+ note("finalResult","","success");$("finalResult").innerHTML=`<b>Result</b><br>${result}`;
+ $("calculation").innerHTML=out.map(x=>`${x.d}: mean = <b>${x.mean.toFixed(3)} cm</b>; sample SD = ${x.sd.toFixed(3)} cm; half-range = ${x.half.toFixed(3)} cm.`).join("<br>");
+ $("uncertainty").textContent="Sample standard deviation and half-range are shown above for each dimension. Least count = 0.01 cm; a simple reading-resolution contribution is ±0.005 cm (rectangular distribution), subject to calibration and jaw/contact effects.";
+}
+
+/* ---------- storage and export ---------- */
+function persist(){try{localStorage.setItem(KEY,JSON.stringify({task:state.task,journals:state.journals,types:state.types,zeroSel:state.zeroSel,zero:state.zero,inspected:state.inspected,zeroChecked:state.zeroChecked,offsets:state.offsets,mass:$("mass").value}));$("saveState").textContent="Journal saved locally";}catch(e){$("saveState").textContent="Local save unavailable";}}
+function restore(){
+ try{const s=JSON.parse(localStorage.getItem(KEY));if(!s||!TASKS[s.task])return;
+  const num=r=>["trial","msr","cvd","tr","zero","corrected"].every(k=>Number.isFinite(r[k]));
+  for(const k in TASKS){const t=TASKS[k];state.journals[k]=(s.journals?.[k]||[]).filter(r=>t.dims.includes(r.dimension)&&num(r));if(t.types.includes(s.types?.[k]))state.types[k]=s.types[k];}
+  state.task=s.task;$("task").value=s.task;
+  if(["0","2","-2","random"].includes(s.zeroSel))state.zeroSel=s.zeroSel;
+  if(Number.isInteger(s.zero)){state.zero=s.zero;state.inspected=!!s.inspected;state.zeroChecked=!!s.zeroChecked;}
+  state.offsets=s.offsets||{};if(s.mass!==undefined)$("mass").value=s.mass;
+  $("saveState").textContent="Saved journal restored";
+ }catch(e){}
+}
+function download(data,type,name){const a=document.createElement("a"),u=URL.createObjectURL(new Blob([data],{type}));a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1000);}
+function csv(){if(!rows().length){alert("No readings to export.");return;}const cols=["trial","dimension","msr","cvd","tr","zero","corrected"];download([cols.join(","),...rows().map(r=>cols.map(k=>JSON.stringify(r[k])).join(","))].join("\r\n"),"text/csv","ANIKA_Vernier_Exp01_Journal.csv");}
+function json(){download(JSON.stringify({experiment:"Vernier Callipers",task:state.task,mass:state.task==="rect"?Number($("mass").value):undefined,rows:rows()},null,2),"application/json","ANIKA_Vernier_Exp01_Backup.json");}
+
+$("task").onchange=taskSetup;
+$("jaw").oninput=e=>setJaw(Number(e.target.value)*100);
+$("minus").onclick=()=>setJaw(state.jaw-1);$("plus").onclick=()=>setJaw(state.jaw+1);
+$("place").onclick=place;$("remove").onclick=removeSpec;$("close").onclick=closeJaws;
+$("zeroInspect").onclick=zeroInspect;$("zeroCheck").onclick=zeroCheck;
+$("checkRead").onclick=checkRead;$("record").onclick=record;$("undo").onclick=undo;$("clear").onclick=clearAll;
+$("msr").oninput=$("cvd").oninput=()=>{state.candidate=null;updateUI();};
+$("mass").oninput=()=>{persist();renderJournal();};
+$("zeroType").onchange=e=>{state.zeroSel=e.target.value;persist();};
+$("specimenType").onchange=e=>{state.types[state.task]=e.target.value;persist();draw();};
+$("print").onclick=()=>window.print();$("csv").onclick=csv;$("exportJSON").onclick=json;
+/* Drag the sliding jaw. Listeners stay on the SVG because its contents are redrawn. */
+const svg=$("apparatus");let drag=null;
+const px=e=>new DOMPoint(e.clientX,e.clientY).matrixTransform(svg.getScreenCTM().inverse()).x;
+svg.addEventListener("pointerdown",e=>{if(!e.target.closest(".grab"))return;e.preventDefault();drag={x:px(e),jaw:state.jaw};svg.setPointerCapture(e.pointerId);});
+svg.addEventListener("pointermove",e=>{if(drag)setJaw(drag.jaw+(px(e)-drag.x)*100/S);});
+svg.addEventListener("pointerup",()=>drag=null);svg.addEventListener("pointercancel",()=>drag=null);
+svg.style.touchAction="pan-y";
+
+restore();showTask();renderJournal();draw();updateUI();if(state.zeroChecked){showZero();setMsg("Place the specimen to continue.");}else if(state.inspected){$("zeroStatus").textContent="Read the scale and enter the zero error.";}
+})();
+</script></body></html>
